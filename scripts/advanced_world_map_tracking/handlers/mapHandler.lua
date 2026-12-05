@@ -49,7 +49,7 @@ local function addPosMarkers(cellIdMap, rect, isZoomOut)
     elseif not isZoomOut then
         for cellId, _ in pairs(this.activeCells) do
             for _, markerData in dataHandler.iterMarkerGroup(cellId) do
-                activeMarkers.register(markerData)
+                activeMarkers.register(markerData, nil, cellId)
             end
         end
     else
@@ -57,7 +57,7 @@ local function addPosMarkers(cellIdMap, rect, isZoomOut)
         if not cellId then return end
 
         for _, markerData in dataHandler.iterMarkerGroup(cellId) do
-            activeMarkers.register(markerData)
+            activeMarkers.register(markerData, nil, cellId)
         end
     end
 end
@@ -71,7 +71,7 @@ local function addObjectMarkers(cellIdMap, isExterior)
         local objHandler = handler:get(obj.id)
 
         if objHandler then
-            activeMarkers.register(markerData, objHandler)
+            activeMarkers.register(markerData, objHandler, obj.cell.id)
         end
     end
 
@@ -87,7 +87,7 @@ local function addObjectMarkers(cellIdMap, isExterior)
         for _, recordId in pairs(markerData.records or {}) do
             for _, objHandler in activeObjects.getObjectIterator(recordId) do
                 if cellIdMap[objHandler.cell.id] and (not activeFlag or objHandler:isActive()) then
-                    activeMarkers.register(markerData, objHandler)
+                    activeMarkers.register(markerData, objHandler, objHandler.cell.id)
                 end
             end
         end
@@ -116,7 +116,7 @@ local function addObjectMarkers(cellIdMap, isExterior)
                     if not cCache[hash] then
                         local activeFlag = markerData.active or markerData.activeEx and isExterior
                         if cellIdMap[objHandler.cell.id] and (not activeFlag or objHandler:isActive()) then
-                            activeMarkers.register(markerData, objHandler)
+                            activeMarkers.register(markerData, objHandler, cId)
                         end
                         cCache[hash] = true
                     end
@@ -193,7 +193,6 @@ function this.init()
 
         lastUpdatedRect = rect
 
-        activeMarkers.clearRegisterQueue()
         activeMarkers.removeMarkersOutsideRegion(rect)
 
         local cells = {}
@@ -219,6 +218,7 @@ function this.init()
             for cId, _ in pairs(this.activeCells) do
                 if not cells[cId] then
                     this.exRegisteredHash[cId] = nil
+                    activeMarkers.clearRegisterQueue(cId)
                 end
             end
 

@@ -146,7 +146,7 @@ end
 local function registerMarker(markerData, object)
     if markerData.invalid then return end
 
-    activeMarkers.register(markerData, object) ---@diagnostic disable-line: param-type-mismatch
+    activeMarkers.register(markerData, object, object and object.cell.id) ---@diagnostic disable-line: param-type-mismatch
 
     if callbacks._markerRegistered then callbacks._markerRegistered(markerData, object) end
 end

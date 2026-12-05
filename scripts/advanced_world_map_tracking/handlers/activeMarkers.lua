@@ -30,7 +30,7 @@ this.lastUpdateTime = 0
 this.requestUpdate = false
 
 this.registeredMarkersCount = 0
----@type table<integer, {markerData: advWMap_tracking.markerData, objectHandler: advWMap_tracking.objectHandler?}> by marker id
+---@type table<string, table<integer, {markerData: advWMap_tracking.markerData, objectHandler: advWMap_tracking.objectHandler?}>> by string label, by index
 this.registerMarkerQueue = {}
 
 local markerType = {
@@ -502,9 +502,11 @@ end
 
 ---@param markerData advWMap_tracking.markerData
 ---@param objectHandler advWMap_tracking.objectHandler?
-function this.register(markerData, objectHandler)
+function this.register(markerData, objectHandler, label)
     if this.activeMenu and this.registeredMarkersCount > config.data.tracking.markersPerFrame then
-        table.insert(this.registerMarkerQueue, {markerData = markerData, objectHandler = objectHandler})
+        label = label or "m"
+        this.registerMarkerQueue[label] = this.registerMarkerQueue[label] or {}
+        table.insert(this.registerMarkerQueue[label], {markerData = markerData, objectHandler = objectHandler})
         return
     end
     this.registeredMarkersCount = this.registeredMarkersCount + 1
@@ -513,8 +515,12 @@ function this.register(markerData, objectHandler)
 end
 
 
-function this.clearRegisterQueue()
-    this.registerMarkerQueue = {}
+function this.clearRegisterQueue(label)
+    if not label then
+        this.registerMarkerQueue = {}
+    else
+        this.registerMarkerQueue[label] = nil
+    end
     this.registeredMarkersCount = 0
 end
 
@@ -633,11 +639,16 @@ function this.startUpdateVisibilityCoroutine(cellId, realTimer)
         end
 
         for i = 1, config.data.tracking.markersPerFrame do
-            local k, v = next(this.registerMarkerQueue)
-            if not v then break end
+            local k, lDt = next(this.registerMarkerQueue)
+            if not lDt then break end
 
-            register(v.markerData, v.objectHandler)
-            this.registerMarkerQueue[k] = nil ---@diagnostic disable-line: need-check-nil
+            local m, dt = next(lDt)
+            if not dt then
+                this.registerMarkerQueue[k] = nil ---@diagnostic disable-line: need-check-nil
+                break
+            end
+            register(dt.markerData, dt.objectHandler)
+            lDt[m] = nil ---@diagnostic disable-line: need-check-nil
         end
         this.registeredMarkersCount = 0
 
