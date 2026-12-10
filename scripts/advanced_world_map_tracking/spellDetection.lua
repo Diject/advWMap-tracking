@@ -27,6 +27,11 @@ local enchantmentTypes = {
     [types.Book] = 1,
 }
 
+
+---@type table<string, any> by marker id
+local detectVendorsMarkers = {}
+
+
 local effectData
 effectData = {
     ["detectAnimal"] = {
@@ -93,6 +98,7 @@ effectData = {
         tooltipEvent = false,
         markerId = nil,
         lastMagnitude = 0,
+        markers = detectVendorsMarkers,
         isEnabled = function ()
             return config.data.spDetection.animal.enabled and config.data.spDetection.animal.detectVendors
         end,
@@ -134,16 +140,19 @@ effectData = {
                     priority = 1,
                     alive = true,
                     active = true,
-                    short = true,
                     distance = cfg.distanceMul < 10 and effectData.detectVendors.lastMagnitude * 22.1 * cfg.distanceMul or nil,
                     onUpdate = function (_, _, obj)
                         if not markerId then return end
 
                         if not obj:isValid() or effectData.detectVendors.lastMagnitude <= 0 then
                             advWMap_tracking.removeMarker(markerId)
+                            detectVendorsMarkers[markerId] = nil
                         end
                     end,
                 }
+                if markerId then
+                    detectVendorsMarkers[markerId] = true
+                end
             end
 
             return false
@@ -315,6 +324,12 @@ local function processEffData(data)
             advWMap_tracking.removeMarker(data.markerId)
             data.markerId = nil
             data.cache = {}
+            if data.markers then
+                for mId, _ in pairs(data.markers) do
+                    advWMap_tracking.removeMarker(mId)
+                    data.markers[mId] = nil
+                end
+            end
         end
 
         if magnitude > 0 then
