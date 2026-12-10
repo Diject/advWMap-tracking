@@ -231,6 +231,7 @@ function this:updateMarker()
         size = template and template.size or util.vector2(10, 10),
         color = template and template.color or common.defaultColor,
         anchor = template and template.anchor or util.vector2(0.5, 0.5),
+        alpha = template == nil and 0 or 1, -- workaround for a bug where new detect creature markers briefly appear with default parameters
         pos = self.obj and self.obj.position or nil, ---@diagnostic disable-line: assign-type-mismatch
         visible = template ~= nil and isVisible,
         template = self.hasTemplate and (template and template.uiTemplate or defaultTemplate) or nil
