@@ -17,6 +17,7 @@ local advWMap = I.AdvancedWorldMap
 local advWMap_tracking = I.AdvWMap_tracking
 
 
+local isContainer = types.Container.objectIsInstance
 local effects = types.Actor.activeEffects(playerRef)
 local aiStats = types.Actor.stats.ai
 
@@ -199,6 +200,15 @@ effectData = {
         markerId = nil,
         lastMagnitude = 0,
         cache = {},
+        validFunc = function (marker, template, object)
+            if not object then return false end
+
+            if isContainer(object) and object.type.record(object).isOrganic then
+                return false
+            end
+
+            return true
+        end,
         func = function (marker, template, object)
             if not object then return false end
 
@@ -269,6 +279,15 @@ effectData = {
         markerId = nil,
         lastMagnitude = 0,
         cache = {},
+        validFunc = function (marker, template, object)
+            if not object then return false end
+
+            if isContainer(object) and object.type.record(object).isOrganic then
+                return false
+            end
+
+            return true
+        end,
         func = function (marker, template, object)
             if not object then return false end
 
